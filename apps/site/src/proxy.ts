@@ -27,6 +27,8 @@ function buildCsp(nonce: string): string {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
+    "manifest-src 'self'",
+    "worker-src 'none'",
     "frame-ancestors 'none'",
     "upgrade-insecure-requests",
   ].join("; ");
