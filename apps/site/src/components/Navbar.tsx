@@ -6,58 +6,89 @@ import { Logo } from "./Logo";
 
 export async function Navbar({ lang, t }: { lang: Locale; t: Dictionary["nav"] }) {
   const stars = await getStars();
-  const link = "rounded-md px-3 py-1.5 text-sm text-muted transition-colors hover:text-fg";
+  const links = [
+    { href: `/${lang}/docs`, label: t.docs },
+    { href: `/${lang}/playground`, label: t.playground },
+    { href: `/${lang}/benchmark`, label: t.benchmark },
+  ];
 
   return (
-    <header className="sticky top-3 z-50 px-4">
-      <nav
-        aria-label={t.menu}
-        className="mx-auto flex max-w-5xl items-center gap-2 rounded-2xl border border-line-strong bg-surface/70 px-3 py-2 shadow-lg shadow-black/20 backdrop-blur-xl"
-      >
-        <Link href={`/${lang}`} className="mr-auto rounded-md px-2 py-1 text-fg">
-          <Logo />
+    <header className="nav-bar sticky top-0 z-50 bg-bg/70 backdrop-blur-xl backdrop-saturate-150">
+      <nav aria-label={t.menu} className="mx-auto flex h-17 max-w-6xl items-center gap-6 px-6">
+        <Link href={`/${lang}`} className="rounded-md text-fg" aria-label="Privyl">
+          <Logo tag={t.tag} />
         </Link>
-        <div className="hidden items-center sm:flex">
-          <Link href={`/${lang}/docs`} className={link}>
-            {t.docs}
-          </Link>
-          <Link href={`/${lang}/playground`} className={link}>
-            {t.playground}
-          </Link>
-          <Link href={`/${lang}/benchmark`} className={link}>
-            {t.benchmark}
-          </Link>
-        </div>
-        <LanguageSwitch lang={lang} groupLabel={t.languageGroup} />
-        <a
-          href={GITHUB_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-primary btn-sm"
-        >
-          <GitHubIcon />
-          {t.github}
-          {stars !== undefined && (
-            <span
-              className="rounded bg-bg/10 px-1.5 font-mono text-xs"
-              aria-label={`${stars} ${t.stars}`}
+
+        <div className="hidden items-center gap-1 md:flex">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-white/[0.04] hover:text-fg"
             >
-              ★ {stars}
-            </span>
-          )}
-        </a>
+              {l.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="ml-auto flex items-center gap-2.5">
+          <LanguageSwitch lang={lang} groupLabel={t.languageGroup} />
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-secondary btn-sm max-sm:!hidden"
+          >
+            <GitHubIcon />
+            {t.github}
+            {stars !== undefined && (
+              <span
+                className="rounded bg-white/[0.06] px-1.5 font-mono text-xs text-muted"
+                aria-label={`${stars} ${t.stars}`}
+              >
+                ★ {stars}
+              </span>
+            )}
+          </a>
+
+          {/* Phones: a dropdown made with <details>, so it works without JavaScript. */}
+          <details className="group relative md:hidden">
+            <summary
+              aria-label={t.openMenu}
+              className="grid size-9 cursor-pointer list-none place-items-center rounded-lg border border-line-strong bg-white/[0.03] [&::-webkit-details-marker]:hidden"
+            >
+              <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true">
+                <path
+                  d="M2.5 5h11M2.5 11h11"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </summary>
+            <div className="absolute top-12 right-0 w-56 rounded-xl border border-line-strong bg-surface p-2 shadow-2xl shadow-black/60">
+              {links.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className="block rounded-lg px-3 py-2.5 text-sm text-muted hover:bg-white/[0.04] hover:text-fg"
+                >
+                  {l.label}
+                </Link>
+              ))}
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 flex items-center gap-2 rounded-lg border-t border-line px-3 py-2.5 text-sm text-muted hover:text-fg"
+              >
+                <GitHubIcon />
+                {t.github}
+              </a>
+            </div>
+          </details>
+        </div>
       </nav>
-      <div className="mx-auto mt-2 flex max-w-5xl justify-center gap-1 sm:hidden">
-        <Link href={`/${lang}/docs`} className={link}>
-          {t.docs}
-        </Link>
-        <Link href={`/${lang}/playground`} className={link}>
-          {t.playground}
-        </Link>
-        <Link href={`/${lang}/benchmark`} className={link}>
-          {t.benchmark}
-        </Link>
-      </div>
     </header>
   );
 }

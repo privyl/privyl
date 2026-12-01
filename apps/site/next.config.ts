@@ -11,10 +11,14 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    value:
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), display-capture=(), browsing-topics=(), interest-cohort=()",
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+  // Isolate this site in its own browser process group, and refuse Flash/PDF cross-domain policies.
+  { key: "Origin-Agent-Cluster", value: "?1" },
+  { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
 ];
 
 const config: NextConfig = {
@@ -23,7 +27,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   // No source maps in the browser (this is already the default; kept explicit on purpose).
   productionBrowserSourceMaps: false,
-  experimental: { sri: { algorithm: "sha256" } },
+  // globalNotFound: custom 404 for addresses outside /en and /pt (app/global-not-found.tsx).
+  experimental: { sri: { algorithm: "sha256" }, globalNotFound: true },
   // The site lives in a monorepo: let Next.js see the workspace root.
   turbopack: { root: join(import.meta.dirname, "../..") },
   outputFileTracingRoot: join(import.meta.dirname, "../.."),

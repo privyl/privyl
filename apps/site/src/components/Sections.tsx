@@ -41,13 +41,13 @@ export function Heading({ title, center = false }: { title: string; center?: boo
   const [first, ...rest] = title.split("\n");
   return (
     <h2
-      className={`text-3xl font-medium tracking-tight text-balance sm:text-[2.75rem] sm:leading-[1.1] ${center ? "mx-auto" : ""}`}
+      className={`text-3xl font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.05] ${center ? "mx-auto" : ""}`}
     >
       {first}
       {rest.length > 0 && (
         <>
           <br />
-          <span className="text-muted">{rest.join(" ")}</span>
+          <span className="mark text-muted">{rest.join(" ")}</span>
         </>
       )}
     </h2>
@@ -76,7 +76,10 @@ export function Section({
         <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             {kicker && (
-              <p className="mb-3 font-mono text-xs tracking-[0.2em] text-sky uppercase">{kicker}</p>
+              <p className="eyebrow mb-5">
+                <span className="eyebrow-dot" aria-hidden="true" />
+                {kicker}
+              </p>
             )}
             <Heading title={title} />
             {subtitle && <p className="mt-4 text-lg text-muted text-pretty">{subtitle}</p>}
@@ -486,7 +489,7 @@ export function FinalCta({
   return (
     <section className="mx-auto mt-40 max-w-6xl px-6">
       <Reveal>
-        <div className="card relative isolate overflow-hidden px-6 py-16 text-center sm:px-12 sm:py-20">
+        <div className="card beam relative isolate overflow-hidden px-6 py-16 text-center sm:px-12 sm:py-24">
           <div
             aria-hidden="true"
             className="hero-glow pointer-events-none absolute inset-0 -z-10"
