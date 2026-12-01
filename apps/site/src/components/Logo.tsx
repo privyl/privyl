@@ -1,30 +1,29 @@
-// Placeholder logo until the final design is ready.
-export function Logo({ className = "" }: { className?: string }) {
+/**
+ * The Privyl mark: a squared "P" with a cut top-left corner and an open bottom-right corner
+ * (the bowl and the bar meet only at one point). Same shape as public/brand/privyl-mark.svg.
+ */
+export const MARK_PATH = "M8 20 20 8h36v22H46v10H19v16H8Zm11 5 6-6h20v10H19Z";
+
+export function LogoMark({ className = "size-7" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 font-medium tracking-tight ${className}`}>
-      <svg viewBox="0 0 32 32" className="size-6" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#03203D" />
-        <rect
-          x="0.5"
-          y="0.5"
-          width="31"
-          height="31"
-          rx="7.5"
-          fill="none"
-          stroke="#639CC5"
-          strokeOpacity="0.35"
-        />
-        <path
-          d="M11 23V9h6a4.5 4.5 0 0 1 0 9h-6"
-          fill="none"
-          stroke="#639CC5"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="22.5" cy="22.5" r="1.8" fill="#EB2F33" />
-      </svg>
-      Privyl
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      <path fill="var(--color-brand)" fillRule="evenodd" d={MARK_PATH} />
+    </svg>
+  );
+}
+
+export function Logo({ className = "", tag }: { className?: string; tag?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+      <LogoMark />
+      <span className="font-display text-[1.2rem] leading-none font-bold tracking-[0.02em]">
+        Privyl
+      </span>
+      {tag && (
+        <span className="hidden font-mono text-[10px] tracking-[0.14em] text-subtle uppercase sm:inline">
+          {tag}
+        </span>
+      )}
     </span>
   );
 }
