@@ -2,27 +2,37 @@
 
 /*
  * Design tokens.
- * Dark gray surfaces with light blue details. Brand: navy #03203D, blue #639CC5, red #EB2F33.
+ * Near-black surfaces, one electric blue accent (#2a48ff) and a soft blue for text on dark.
  * Red is used only for exposed personal data; blue means "protected".
+ * Token names (sky, sky-deep, navy...) are kept from the first design so every component
+ * picks up the new look without changes.
  */
 @theme {
-  --color-bg: #111214;
-  --color-surface: #18191d;
-  --color-elevated: #212228;
-  --color-line: rgb(255 255 255 / 0.07);
-  --color-line-strong: rgb(255 255 255 / 0.13);
-  --color-fg: #ededf0;
+  --color-bg: #09090b;
+  --color-bg-2: #0e0e11;
+  --color-surface: #111115;
+  --color-elevated: #17171c;
+  --color-line: #1d1d23;
+  --color-line-strong: #2a2a32;
+  --color-fg: #f2f2f4;
   --color-muted: #a3a3ad;
-  --color-navy: #03203d;
-  --color-sky: #8cc4ec;
-  --color-sky-deep: #639cc5;
-  --color-alert: #eb2f33;
-  --color-alert-soft: #ff8a8c;
+  --color-subtle: #7a7a85;
+  --color-brand: #2a48ff;
+  --color-brand-hover: #3d5aff;
+  --color-navy: #0b1240;
+  --color-sky: #9fb0ff;
+  --color-sky-deep: #2a48ff;
+  --color-ok: #2fbf71;
+  --color-alert: #e5484d;
+  --color-alert-soft: #ff8a8d;
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-chakra), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Consolas, monospace;
 
-  --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-fade-up: fade-up 0.8s var(--ease-out-expo) both;
   --animate-blink: blink 1s steps(2, start) infinite;
   --animate-float: float 6s ease-in-out infinite;
 }
@@ -30,23 +40,21 @@
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-
 @keyframes blink {
   to {
     visibility: hidden;
   }
 }
-
 @keyframes float {
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-10px);
   }
 }
 
@@ -60,10 +68,21 @@ html {
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Headings use the squared display font, like the logo. */
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.005em;
 }
 
 ::selection {
-  background: rgb(140 196 236 / 0.3);
+  background: var(--color-brand);
+  color: #fff;
 }
 
 :focus-visible {
@@ -72,107 +91,246 @@ body {
   border-radius: 6px;
 }
 
-/* Hero background: soft blue light over dark gray, plus a faint grid. */
+/* ---------- page texture ---------- */
+
+/* Film grain over the whole page. A tiny SVG noise image, drawn once. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Thin blue bar at the top that fills as you scroll. Pure CSS (scroll-driven animation). */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-brand), var(--color-sky));
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: grow-x linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes grow-x {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Navbar gets a bottom border once the page is scrolled (CSS only, where supported). */
+.nav-bar {
+  border-bottom: 1px solid transparent;
+}
+@supports (animation-timeline: scroll()) {
+  .nav-bar {
+    animation: nav-solid linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120px;
+  }
+}
+@keyframes nav-solid {
+  to {
+    border-bottom-color: var(--color-line);
+    background-color: rgb(9 9 11 / 0.82);
+  }
+}
+
+/* Hero background: blue light from the top, plus a faint grid that fades out. */
 .hero-glow {
   background:
-    radial-gradient(55% 50% at 50% 0%, rgb(99 156 197 / 0.22) 0%, transparent 70%),
-    radial-gradient(35% 35% at 80% 10%, rgb(140 196 236 / 0.12) 0%, transparent 70%),
-    radial-gradient(40% 40% at 15% 25%, rgb(3 32 61 / 0.9) 0%, transparent 70%);
+    radial-gradient(50% 55% at 50% -5%, rgb(42 72 255 / 0.3) 0%, transparent 70%),
+    radial-gradient(30% 35% at 85% 15%, rgb(159 176 255 / 0.1) 0%, transparent 70%),
+    radial-gradient(35% 40% at 10% 30%, rgb(11 18 64 / 0.9) 0%, transparent 70%);
 }
-
 .hero-grid {
   background-image:
-    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse at top, black 10%, transparent 70%);
+    linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 20%, transparent 75%);
 }
-
-/* Faint dot texture, used behind product mockups. */
 .dot-grid {
   background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
+/* ---------- drawn underline (".mark") ---------- */
+
+/* A hand-drawn blue stroke under a word. It draws itself when its section scrolls in. */
+.mark {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none'%3E%3Cpath d='M2 9 C 80 2, 200 2, 298 7' fill='none' stroke='%232a48ff' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 0.18em;
+  padding-bottom: 0.08em;
+}
+.mark-on .mark,
+.is-visible .mark {
+  animation: mark-draw 1s cubic-bezier(0.65, 0, 0.35, 1) 0.35s forwards;
+}
+@keyframes mark-draw {
+  to {
+    background-size: 100% 0.18em;
+  }
+}
+
+/* ---------- cards ---------- */
+
 /*
- * Cards: a gradient border (lighter on top), a soft inner highlight and a thin top shine.
- * The border is drawn with two backgrounds: one for the inside (padding-box), one for the edge.
+ * Cards: flat dark surface, 1px border, and a soft blue light that follows the pointer
+ * (".spot"). The pointer position comes from Effects.tsx as --mx / --my.
  */
 .card {
   position: relative;
-  border: 1px solid transparent;
-  border-radius: 1.125rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
   background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 45%) padding-box,
-    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-    linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04) 60%) border-box;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.04),
-    0 1px 2px rgb(0 0 0 / 0.3);
+    linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 40%), var(--color-surface);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
   transition:
-    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
-    box-shadow 0.3s ease,
-    background 0.3s ease;
+    transform 0.4s var(--ease-out-expo),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0%),
+    rgb(42 72 255 / 0.13),
+    transparent 45%
+  );
+}
+.card:hover::before {
+  opacity: 1;
 }
 .card-hover:hover {
-  transform: translateY(-3px);
-  background:
-    linear-gradient(180deg, rgb(140 196 236 / 0.05), transparent 45%) padding-box,
-    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-    linear-gradient(180deg, rgb(140 196 236 / 0.55), rgb(140 196 236 / 0.08) 70%) border-box;
+  transform: translateY(-4px);
+  border-color: rgb(42 72 255 / 0.55);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 18px 50px -22px rgb(140 196 236 / 0.45);
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 24px 60px -28px rgb(42 72 255 / 0.65);
 }
 
-/* Buttons. Primary is solid white, secondary is glass, ghost is just text. */
+/* A card with a blue light that runs around its border. */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.beam {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    conic-gradient(
+        from var(--beam-angle),
+        transparent 0 70%,
+        rgb(42 72 255 / 0.9) 85%,
+        rgb(159 176 255) 90%,
+        transparent 95%
+      )
+      border-box,
+    linear-gradient(var(--color-line), var(--color-line)) border-box;
+  animation: beam-spin 6s linear infinite;
+}
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+/* Corner brackets, like a viewfinder. Used on featured blocks. */
+.brackets {
+  position: relative;
+}
+.brackets::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  border-radius: 1.2rem;
+  --c: rgb(42 72 255 / 0.9);
+  --s: 14px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--s) 1.5px,
+    linear-gradient(var(--c), var(--c)) top left / 1.5px var(--s),
+    linear-gradient(var(--c), var(--c)) top right / var(--s) 1.5px,
+    linear-gradient(var(--c), var(--c)) top right / 1.5px var(--s),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--s) 1.5px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1.5px var(--s),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--s) 1.5px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1.5px var(--s);
+  background-repeat: no-repeat;
+}
+
+/* ---------- buttons ---------- */
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 0.75rem;
-  padding: 0.625rem 1.125rem;
+  height: 2.75rem;
+  border-radius: 0.625rem;
+  border: 1px solid transparent;
+  padding: 0 1.25rem;
   font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.25rem;
+  font-weight: 600;
   white-space: nowrap;
   transition:
-    transform 0.2s ease,
+    transform 0.2s var(--ease-out-expo),
     box-shadow 0.2s ease,
     background-color 0.2s ease,
     border-color 0.2s ease,
     color 0.2s ease;
 }
 .btn:active {
-  transform: translateY(1px) scale(0.99);
+  transform: translateY(1px);
 }
 .btn-primary {
-  background: linear-gradient(180deg, #ffffff, #dfe9f2);
-  color: var(--color-bg);
+  background: var(--color-brand);
+  color: #fff;
   box-shadow:
-    inset 0 -1px 0 rgb(3 32 61 / 0.15),
-    0 10px 30px -12px rgb(140 196 236 / 0.7);
+    0 8px 30px -10px rgb(42 72 255 / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
 }
 .btn-primary:hover {
-  transform: translateY(-1px);
+  background: var(--color-brand-hover);
   box-shadow:
-    inset 0 -1px 0 rgb(3 32 61 / 0.15),
-    0 14px 40px -12px rgb(140 196 236 / 0.9);
+    0 12px 40px -10px rgb(42 72 255 / 0.95),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
 }
 .btn-secondary {
-  border: 1px solid var(--color-line-strong);
+  border-color: var(--color-line-strong);
   background: rgb(255 255 255 / 0.03);
   color: var(--color-fg);
-  backdrop-filter: blur(8px);
 }
 .btn-secondary:hover {
-  border-color: rgb(140 196 236 / 0.5);
-  background: rgb(140 196 236 / 0.07);
+  border-color: #3a3a44;
+  background: rgb(255 255 255 / 0.06);
 }
 .btn-sm {
-  border-radius: 0.6rem;
-  padding: 0.375rem 0.75rem;
+  height: 2.125rem;
+  border-radius: 0.5rem;
+  padding: 0 0.75rem;
   font-size: 0.8125rem;
 }
 
@@ -189,17 +347,72 @@ body {
   transform: translate(2px, -2px);
 }
 
+/* Underline that grows from the left on hover (nav and footer links). */
+.link-line {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size 0.3s var(--ease-out-expo),
+    color 0.2s ease;
+}
+.link-line:hover,
+.link-line:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* ---------- small pieces ---------- */
+
+/* Little pill above headings: "● LIVE DEMO". */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.02);
+  padding: 0.3rem 0.8rem 0.3rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.eyebrow-dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-brand);
+}
+.eyebrow-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 1px solid var(--color-brand);
+  animation: ping 2s var(--ease-out-expo) infinite;
+}
+@keyframes ping {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
 /* Segmented control (tabs that look like one pill). */
 .segmented {
   display: inline-flex;
   gap: 0.25rem;
   border: 1px solid var(--color-line);
-  border-radius: 0.875rem;
-  background: rgb(0 0 0 / 0.25);
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 0.3);
   padding: 0.25rem;
 }
 .segmented > [role="tab"] {
-  border-radius: 0.625rem;
+  border-radius: 0.5rem;
   padding: 0.4rem 0.9rem;
   font-size: 0.875rem;
   color: var(--color-muted);
@@ -212,11 +425,9 @@ body {
   color: var(--color-fg);
 }
 .segmented > [role="tab"][aria-selected="true"] {
-  background: var(--color-elevated);
-  color: var(--color-fg);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 1px 3px rgb(0 0 0 / 0.4);
+  background: var(--color-brand);
+  color: #fff;
+  box-shadow: 0 6px 20px -8px rgb(42 72 255 / 0.8);
 }
 
 /* Progress bar of the active step in "How it works". */
@@ -236,17 +447,234 @@ body {
   animation-play-state: paused;
 }
 
+/* ---------- marquee (logos sliding sideways) ---------- */
+
+.marquee {
+  display: flex;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+}
+.marquee-track {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 3rem;
+  padding-right: 3rem;
+  animation: marquee 40s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* ---------- orbit (the vault, with data types circling it) ---------- */
+
+.orbit {
+  /* position comes from the component (absolute) */
+  aspect-ratio: 1;
+  /* Fade the top and bottom of the rings so chips only show beside the window. */
+  mask-image: linear-gradient(to bottom, transparent 12%, black 36%, black 64%, transparent 88%);
+}
+.orbit-ring {
+  position: absolute;
+  inset: var(--inset, 0);
+  border: 1px dashed rgb(159 176 255 / 0.16);
+  border-radius: 999px;
+  animation: spin var(--dur, 60s) linear infinite;
+}
+.orbit-ring.rev {
+  animation-direction: reverse;
+}
+.orbit-ring-1 {
+  --inset: 22%;
+  --dur: 38s;
+}
+.orbit-ring-2 {
+  --inset: 8%;
+  --dur: 70s;
+}
+.orbit-ring-3 {
+  --inset: -6%;
+  --dur: 110s;
+  border-style: solid;
+  border-color: rgb(255 255 255 / 0.04);
+}
+/* A data chip sitting on a ring. It counter-rotates so the text stays upright. */
+.orbit-chip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+.orbit-chip > span {
+  display: block;
+  animation: spin var(--dur, 60s) linear infinite reverse;
+}
+.orbit-ring.rev .orbit-chip > span {
+  animation-direction: normal;
+}
+.orbit-at-0 {
+  top: 0;
+}
+.orbit-at-90 {
+  left: 100%;
+}
+.orbit-at-180 {
+  top: 100%;
+}
+.orbit-at-270 {
+  left: 0;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- timeline that fills as you scroll ---------- */
+
+.timeline {
+  position: relative;
+}
+.timeline::before,
+.timeline::after {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--color-line);
+}
+.timeline::after {
+  background: linear-gradient(var(--color-brand), var(--color-sky));
+  transform-origin: top;
+  transform: scaleY(var(--p, 0));
+  transition: transform 0.15s linear;
+}
+.timeline-step .timeline-dot {
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    color 0.4s ease;
+}
+.timeline-step.lit .timeline-dot {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: #fff;
+  box-shadow: 0 0 0 6px rgb(42 72 255 / 0.15);
+}
+
+/* ---------- 404 ---------- */
+
+.glitch {
+  position: relative;
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Hidden unless the animation is running (so reduced motion shows a clean 404). */
+  clip-path: inset(0 0 100% 0);
+}
+.glitch::before {
+  color: var(--color-brand);
+  animation: glitch-a 3.2s steps(1) infinite;
+}
+.glitch::after {
+  color: var(--color-alert);
+  animation: glitch-b 3.2s steps(1) infinite;
+}
+@keyframes glitch-a {
+  0%,
+  86%,
+  100% {
+    transform: none;
+    clip-path: inset(0 0 100% 0);
+  }
+  88% {
+    transform: translate(-4px, 1px);
+    clip-path: inset(20% 0 55% 0);
+  }
+  92% {
+    transform: translate(3px, -2px);
+    clip-path: inset(60% 0 10% 0);
+  }
+}
+@keyframes glitch-b {
+  0%,
+  88%,
+  100% {
+    transform: none;
+    clip-path: inset(0 0 100% 0);
+  }
+  90% {
+    transform: translate(4px, 0);
+    clip-path: inset(40% 0 35% 0);
+  }
+  94% {
+    transform: translate(-3px, 2px);
+    clip-path: inset(5% 0 75% 0);
+  }
+}
+
+/* ---------- reveal ---------- */
+
 /* Scroll reveal. JS adds .is-visible; without JS (or with reduced motion) everything is visible. */
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(18px);
+  filter: blur(4px);
   transition:
-    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 0.9s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo),
+    filter 0.9s var(--ease-out-expo);
 }
 .reveal.is-visible {
   opacity: 1;
   transform: none;
+  filter: none;
+}
+/* Children of .stagger appear one after the other. */
+.reveal .stagger > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.7s var(--ease-out-expo),
+    transform 0.7s var(--ease-out-expo);
+}
+.reveal.is-visible .stagger > * {
+  opacity: 1;
+  transform: none;
+}
+.reveal.is-visible .stagger > :nth-child(2) {
+  transition-delay: 0.07s;
+}
+.reveal.is-visible .stagger > :nth-child(3) {
+  transition-delay: 0.14s;
+}
+.reveal.is-visible .stagger > :nth-child(4) {
+  transition-delay: 0.21s;
+}
+.reveal.is-visible .stagger > :nth-child(5) {
+  transition-delay: 0.28s;
+}
+.reveal.is-visible .stagger > :nth-child(6) {
+  transition-delay: 0.35s;
+}
+.reveal.is-visible .stagger > :nth-child(n + 7) {
+  transition-delay: 0.42s;
 }
 
 /* Placeholder that "flips" from real data (red) to protected (blue) in the hero. */
@@ -257,14 +685,60 @@ body {
     box-shadow 0.4s ease;
 }
 
+/* Long-form text (privacy policy, terms). */
+.prose-legal h2 {
+  margin-top: 2.75rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--color-fg);
+}
+.prose-legal p,
+.prose-legal li {
+  margin-top: 0.875rem;
+  line-height: 1.75;
+  color: var(--color-muted);
+}
+.prose-legal ul {
+  list-style: none;
+  padding: 0;
+}
+.prose-legal li {
+  position: relative;
+  padding-left: 1.25rem;
+}
+.prose-legal li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--color-brand);
+}
+.prose-legal a:not(.btn) {
+  color: var(--color-sky);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Respect users who prefer less motion. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .reveal {
+  .reveal,
+  .reveal .stagger > * {
     opacity: 1;
     transform: none;
+    filter: none;
+  }
+  .mark {
+    background-size: 100% 0.18em;
+  }
+  .scroll-progress,
+  .nav-bar {
+    animation: none;
   }
   *,
   *::before,
